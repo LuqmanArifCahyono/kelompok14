@@ -51,7 +51,7 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 2. Nama takson yang dicari: `Panthera leo`
 3. Filter tingkat takson: *(tekan Enter)*
 
-- *Hasil:* menampilkan jejak kunjungan mendalam (`[DFS Kedalaman ...]`) hingga menemukan `[Spesies] Panthera leo` beserta statistik node dikunjungi, kedalaman tumpukan maks (`7`), dan jalur klasifikasi lengkap.
+- *Hasil:* menampilkan jejak kunjungan mendalam (`[DFS Kedalaman ...]`) hingga menemukan `[Spesies] Panthera leo` beserta statistik node dikunjungi, ukuran stack maks (`4`), dan jalur klasifikasi lengkap.
 
 ### BFS Search (Menu 5)
 1. Pilih menu: `5`
@@ -136,7 +136,7 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 2. Nama takson/spesies target: `Vombatus Ursinus` *(perhatikan ejaan `Vombatus`, tanpa huruf `r`)*
 3. Nama kategori sub-tree: `Mammalia` *(atau tekan Enter untuk menguji pohon penuh saja)*
 
-- *Hasil:* menampilkan tabel perbandingan `Status` (`Ditemukan`), `Node Dikunjungi`, `Rata-rata Waktu (us)`, dan `Memori Tambahan Maks` (`O(h)` frame vs `O(w)` node) pada sub-tree `Mammalia` dan pohon penuh.
+- *Hasil:* menampilkan tabel perbandingan `Status` (`Ditemukan`), `Node Dikunjungi`, `Rata-rata Waktu (us)`, dan `Memori Tambahan Maks` (`O(h)` node vs `O(w)` node) pada sub-tree `Mammalia` dan pohon penuh.
 
 ---
 

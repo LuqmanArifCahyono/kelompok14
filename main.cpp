@@ -530,8 +530,8 @@ void runBenchmarkCase(const string& label,
 
     cout << "\n--- " << label << " (" << nodeCount << " node) ---\n";
     cout << left << setw(28) << "Metrik"
-         << setw(20) << "DFS (Call Stack)"
-         << setw(20) << "BFS (TaxonQueue)" << "\n";
+         << setw(20) << "DFS (std::stack)"
+         << setw(20) << "BFS (std::queue)" << "\n";
     cout << string(68, '-') << "\n";
     cout << left << setw(28) << "Status"
          << setw(20) << (dfsRes ? "Ditemukan" : "Tidak ditemukan")
@@ -543,7 +543,7 @@ void runBenchmarkCase(const string& label,
          << setw(20) << fixed << setprecision(3) << avgDfsUs
          << setw(20) << fixed << setprecision(3) << avgBfsUs << "\n";
     cout << left << setw(28) << "Memori Tambahan Maks"
-         << setw(20) << (to_string(dfsMaxDepth) + " frame (O(h))")
+         << setw(20) << (to_string(dfsMaxDepth) + " node (O(h))")
          << setw(20) << (to_string(bfsMaxQueue) + " node (O(w))") << "\n";
 }
 

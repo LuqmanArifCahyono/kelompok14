@@ -2,47 +2,69 @@
 #define DFS_VIEW_H
 
 #include <string>
+#include <stack>
+#include <utility>
 #include "tree_adt.h"
 
-// Helper rekursif untuk menampilkan hierarki pohon secara mendalam (Depth-First)
-inline void displayTreeDFSRecursive(TaxonNode* node, int depth) {
-    TaxonNode* curr = node;
-    while (curr != nullptr) {
-        for (int i = 0; i < depth; i++) {
-            cout << "   ";
-        }
-        cout << "|-- [" << curr->tingkat << "] " << curr->nama << "\n";
-
-        displayTreeDFSRecursive(curr->firstChild, depth + 1);
-        curr = curr->nextSibling;
-    }
-}
-
-// Menampilkan seluruh hierarki pohon secara mendalam (Depth-First)
+// Menampilkan seluruh hierarki pohon secara mendalam (Depth-First) menggunakan std::stack
 inline void displayTreeDFS(TaxonNode* root) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
         return;
     }
     cout << "\n=== VISUALISASI HIERARKI TREE (DFS) ===\n";
-    displayTreeDFSRecursive(root, 0);
+
+    stack<pair<TaxonNode*, int>> st;
+    st.push(make_pair(root, 0));
+
+    while (!st.empty()) {
+        pair<TaxonNode*, int> topItem = st.top();
+        st.pop();
+
+        TaxonNode* curr = topItem.first;
+        int depth = topItem.second;
+
+        for (int i = 0; i < depth; i++) {
+            cout << "   ";
+        }
+        cout << "|-- [" << curr->tingkat << "] " << curr->nama << "\n";
+
+        // Dorong sibling terlebih dahulu agar firstChild diproses lebih dulu (LIFO)
+        if (curr->nextSibling != nullptr) {
+            st.push(make_pair(curr->nextSibling, depth));
+        }
+        if (curr->firstChild != nullptr) {
+            st.push(make_pair(curr->firstChild, depth + 1));
+        }
+    }
 }
 
-// Helper rekursif pencarian DFS (menelusuri firstChild sedalam mungkin, lalu backtrack ke nextSibling)
-inline TaxonNode* findNodeDFSRecursive(TaxonNode* node,
-                                       const string& targetLower,
-                                       const string& tingkatLower,
-                                       int depth,
-                                       int& visited,
-                                       int& maxDepth,
-                                       bool printTrace,
-                                       bool traverseSiblings = true) {
-    TaxonNode* curr = node;
-    while (curr != nullptr) {
+// Pencarian simpul menggunakan DFS iteratif (std::stack) dengan metrik visited & maxStackSize
+inline TaxonNode* findNodeDFS(TaxonNode* root,
+                              const string& nama,
+                              int& visited,
+                              int& maxStackSize,
+                              const string& tingkatFilter = "",
+                              bool printTrace = false,
+                              bool includeRootSiblings = true) {
+    visited = 0;
+    maxStackSize = 0;
+    if (root == nullptr || nama.empty()) return nullptr;
+
+    string targetLower = toLowerStr(nama);
+    string tingkatLower = toLowerStr(tingkatFilter);
+
+    stack<pair<TaxonNode*, int>> st;
+    st.push(make_pair(root, 1));
+    maxStackSize = 1;
+
+    while (!st.empty()) {
+        pair<TaxonNode*, int> topItem = st.top();
+        st.pop();
+
+        TaxonNode* curr = topItem.first;
+        int depth = topItem.second;
         visited++;
-        if (depth > maxDepth) {
-            maxDepth = depth;
-        }
 
         if (printTrace) {
             cout << "  [DFS Kedalaman " << (depth - 1) << "] Mengunjungi: ["
@@ -55,44 +77,29 @@ inline TaxonNode* findNodeDFSRecursive(TaxonNode* node,
             return curr;
         }
 
-        TaxonNode* found = findNodeDFSRecursive(
-            curr->firstChild, targetLower, tingkatLower, depth + 1, visited, maxDepth, printTrace, true
-        );
-        if (found != nullptr) {
-            return found;
+        // Dorong nextSibling lebih dulu agar firstChild berada di puncak stack
+        if ((depth > 1 || includeRootSiblings) && curr->nextSibling != nullptr) {
+            st.push(make_pair(curr->nextSibling, depth));
         }
-
-        if (!traverseSiblings) break;
-        curr = curr->nextSibling;
+        if (curr->firstChild != nullptr) {
+            st.push(make_pair(curr->firstChild, depth + 1));
+        }
+        if (static_cast<int>(st.size()) > maxStackSize) {
+            maxStackSize = static_cast<int>(st.size());
+        }
     }
+
     return nullptr;
-}
-
-// Pencarian simpul menggunakan DFS dengan metrik visited & maxDepth
-inline TaxonNode* findNodeDFS(TaxonNode* root,
-                              const string& nama,
-                              int& visited,
-                              int& maxDepth,
-                              const string& tingkatFilter = "",
-                              bool printTrace = false,
-                              bool includeRootSiblings = true) {
-    visited = 0;
-    maxDepth = 0;
-    if (root == nullptr || nama.empty()) return nullptr;
-
-    return findNodeDFSRecursive(
-        root, toLowerStr(nama), toLowerStr(tingkatFilter), 1, visited, maxDepth, printTrace, includeRootSiblings
-    );
 }
 
 // Overload sederhana untuk pencarian simpul DFS tanpa parameter metrik
 inline TaxonNode* findNodeDFS(TaxonNode* root, const string& nama, const string& tingkatFilter = "") {
     int visited = 0;
-    int maxDepth = 0;
-    return findNodeDFS(root, nama, visited, maxDepth, tingkatFilter, false);
+    int maxStackSize = 0;
+    return findNodeDFS(root, nama, visited, maxStackSize, tingkatFilter, false);
 }
 
-// Fitur 3: Pencarian DFS dengan jejak penelusuran mendalam
+// Fitur 4: Pencarian DFS dengan jejak penelusuran mendalam
 inline void searchNodeWithTraceDFS(TaxonNode* root, const string& targetNama, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -105,23 +112,23 @@ inline void searchNodeWithTraceDFS(TaxonNode* root, const string& targetNama, co
 
     cout << "\n=== PROSES PENCARIAN DFS UNTUK \"" << targetNama << "\" ===\n";
     int visited = 0;
-    int maxDepth = 0;
-    TaxonNode* result = findNodeDFS(root, targetNama, visited, maxDepth, tingkatFilter, true);
+    int maxStackSize = 0;
+    TaxonNode* result = findNodeDFS(root, targetNama, visited, maxStackSize, tingkatFilter, true);
 
     if (result == nullptr) {
         cout << "[!] Takson \"" << targetNama << "\" tidak ditemukan.\n";
         cout << "Statistik DFS -> Node dikunjungi: " << visited
-             << ", Kedalaman tumpukan maks: " << maxDepth << "\n";
+             << ", Ukuran stack maks: " << maxStackSize << "\n";
         return;
     }
 
     cout << "[OK] Ditemukan: [" << result->tingkat << "] " << result->nama << "\n";
     cout << "Statistik DFS -> Node dikunjungi: " << visited
-         << ", Kedalaman tumpukan maks: " << maxDepth << "\n";
+         << ", Ukuran stack maks: " << maxStackSize << "\n";
     printTaxonomyPath(result);
 }
 
-// Fitur 5: Pencarian Spesies dan Jalur Klasifikasinya menggunakan DFS
+// Fitur 6: Pencarian Spesies dan Jalur Klasifikasinya menggunakan DFS
 inline void searchSpeciesPathDFS(TaxonNode* root, const string& namaSpesies) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -133,8 +140,8 @@ inline void searchSpeciesPathDFS(TaxonNode* root, const string& namaSpesies) {
     }
 
     int visited = 0;
-    int maxDepth = 0;
-    TaxonNode* target = findNodeDFS(root, namaSpesies, visited, maxDepth, "Spesies", false);
+    int maxStackSize = 0;
+    TaxonNode* target = findNodeDFS(root, namaSpesies, visited, maxStackSize, "Spesies", false);
     if (target == nullptr) {
         TaxonNode* otherLevel = findNodeDFS(root, namaSpesies, "");
         if (otherLevel != nullptr) {
@@ -152,21 +159,33 @@ inline void searchSpeciesPathDFS(TaxonNode* root, const string& namaSpesies) {
     printTaxonomyPath(target);
 }
 
-// Helper rekursif untuk mengumpulkan simpul tingkat "Spesies" pada sub-pohon
-inline void collectSpeciesDFS(TaxonNode* node, int& count) {
-    if (node == nullptr) return;
+// Helper iteratif (std::stack) untuk mengumpulkan simpul tingkat "Spesies" pada sub-pohon
+inline void collectSpeciesDFS(TaxonNode* startChild, int& count) {
+    if (startChild == nullptr) return;
 
-    if (toLowerStr(node->tingkat) == "spesies") {
-        count++;
-        cout << "  " << count << ". " << node->nama
-             << " (Genus: " << (node->parent ? node->parent->nama : "-") << ")\n";
+    stack<TaxonNode*> st;
+    st.push(startChild);
+
+    while (!st.empty()) {
+        TaxonNode* node = st.top();
+        st.pop();
+
+        if (toLowerStr(node->tingkat) == "spesies") {
+            count++;
+            cout << "  " << count << ". " << node->nama
+                 << " (Genus: " << (node->parent ? node->parent->nama : "-") << ")\n";
+        }
+
+        if (node->nextSibling != nullptr) {
+            st.push(node->nextSibling);
+        }
+        if (node->firstChild != nullptr) {
+            st.push(node->firstChild);
+        }
     }
-
-    collectSpeciesDFS(node->firstChild, count);
-    collectSpeciesDFS(node->nextSibling, count);
 }
 
-// Fitur 6: Filter taksonomi (menampilkan seluruh spesies di bawah kategori) menggunakan DFS
+// Fitur 7: Filter taksonomi (menampilkan seluruh spesies di bawah kategori) menggunakan DFS
 inline void searchSpeciesDFS(TaxonNode* root, const string& kategori, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";

@@ -2,76 +2,11 @@
 #define BFS_QUEUE_H
 
 #include <string>
+#include <queue>
+#include <utility>
 #include "tree_adt.h"
 
-struct QueueNode {
-    TaxonNode* treeNode;
-    int level;
-    QueueNode* next;
-};
-
-struct TaxonQueue {
-    QueueNode* front;
-    QueueNode* rear;
-    int size;
-};
-
-inline void initQueue(TaxonQueue& q) {
-    q.front = nullptr;
-    q.rear = nullptr;
-    q.size = 0;
-}
-
-inline bool isEmpty(const TaxonQueue& q) {
-    return q.front == nullptr;
-}
-
-inline TaxonNode* peekQueue(const TaxonQueue& q) {
-    if (isEmpty(q)) return nullptr;
-    return q.front->treeNode;
-}
-
-inline void enqueue(TaxonQueue& q, TaxonNode* node, int level = 0) {
-    if (node == nullptr) return;
-    QueueNode* newQNode = new QueueNode;
-    newQNode->treeNode = node;
-    newQNode->level = level;
-    newQNode->next = nullptr;
-
-    if (isEmpty(q)) {
-        q.front = newQNode;
-        q.rear = newQNode;
-    } else {
-        q.rear->next = newQNode;
-        q.rear = newQNode;
-    }
-    q.size++;
-}
-
-inline TaxonNode* dequeue(TaxonQueue& q, int& levelOut) {
-    if (isEmpty(q)) return nullptr;
-    QueueNode* temp = q.front;
-    TaxonNode* data = temp->treeNode;
-    levelOut = temp->level;
-
-    q.front = q.front->next;
-    if (q.front == nullptr) {
-        q.rear = nullptr;
-    }
-    delete temp;
-    q.size--;
-    return data;
-}
-
-// Membersihkan sisa elemen queue untuk mencegah memory leak saat early exit
-inline void clearQueue(TaxonQueue& q) {
-    int dummyLevel = 0;
-    while (!isEmpty(q)) {
-        dequeue(q, dummyLevel);
-    }
-}
-
-// Menampilkan seluruh isi pohon secara melebar per tingkat (Level-Order BFS)
+// Menampilkan seluruh isi pohon secara melebar per tingkat (Level-Order BFS) menggunakan std::queue
 inline void displayLevelBFS(TaxonNode* root) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -80,20 +15,22 @@ inline void displayLevelBFS(TaxonNode* root) {
 
     cout << "\n=== VISUALISASI HIERARKI PER LEVEL (BFS) ===\n";
 
-    TaxonQueue q;
-    initQueue(q);
+    queue<pair<TaxonNode*, int>> q;
 
     // Masukkan seluruh root (jika ada lebih dari 1 Kingdom)
     TaxonNode* currRoot = root;
     while (currRoot != nullptr) {
-        enqueue(q, currRoot, 0);
+        q.push(make_pair(currRoot, 0));
         currRoot = currRoot->nextSibling;
     }
 
     int currentLevel = -1;
-    while (!isEmpty(q)) {
-        int lvl = 0;
-        TaxonNode* curr = dequeue(q, lvl);
+    while (!q.empty()) {
+        pair<TaxonNode*, int> frontItem = q.front();
+        q.pop();
+
+        TaxonNode* curr = frontItem.first;
+        int lvl = frontItem.second;
 
         if (lvl != currentLevel) {
             currentLevel = lvl;
@@ -108,13 +45,13 @@ inline void displayLevelBFS(TaxonNode* root) {
         // Masukkan semua anak langsung ke dalam antrean
         TaxonNode* child = curr->firstChild;
         while (child != nullptr) {
-            enqueue(q, child, lvl + 1);
+            q.push(make_pair(child, lvl + 1));
             child = child->nextSibling;
         }
     }
 }
 
-// Pencarian simpul menggunakan BFS dengan metrik visited & maxQueueSize
+// Pencarian simpul menggunakan BFS (std::queue) dengan metrik visited & maxQueueSize
 inline TaxonNode* findNodeBFS(TaxonNode* root,
                               const string& targetNama,
                               int& visited,
@@ -129,26 +66,27 @@ inline TaxonNode* findNodeBFS(TaxonNode* root,
     string targetLower = toLowerStr(targetNama);
     string tingkatLower = toLowerStr(tingkatFilter);
 
-    TaxonQueue q;
-    initQueue(q);
+    queue<pair<TaxonNode*, int>> q;
 
     if (includeRootSiblings) {
         TaxonNode* currRoot = root;
         while (currRoot != nullptr) {
-            enqueue(q, currRoot, 0);
+            q.push(make_pair(currRoot, 0));
             currRoot = currRoot->nextSibling;
         }
     } else {
-        enqueue(q, root, 0);
+        q.push(make_pair(root, 0));
     }
-    if (q.size > maxQueueSize) {
-        maxQueueSize = q.size;
+    if (static_cast<int>(q.size()) > maxQueueSize) {
+        maxQueueSize = static_cast<int>(q.size());
     }
 
-    TaxonNode* result = nullptr;
-    while (!isEmpty(q)) {
-        int lvl = 0;
-        TaxonNode* curr = dequeue(q, lvl);
+    while (!q.empty()) {
+        pair<TaxonNode*, int> frontItem = q.front();
+        q.pop();
+
+        TaxonNode* curr = frontItem.first;
+        int lvl = frontItem.second;
         visited++;
 
         if (printTrace) {
@@ -159,22 +97,20 @@ inline TaxonNode* findNodeBFS(TaxonNode* root,
         bool nameMatch = (toLowerStr(curr->nama) == targetLower);
         bool levelMatch = (tingkatLower.empty() || toLowerStr(curr->tingkat) == tingkatLower);
         if (nameMatch && levelMatch) {
-            result = curr;
-            break;
+            return curr;
         }
 
         TaxonNode* child = curr->firstChild;
         while (child != nullptr) {
-            enqueue(q, child, lvl + 1);
+            q.push(make_pair(child, lvl + 1));
             child = child->nextSibling;
         }
-        if (q.size > maxQueueSize) {
-            maxQueueSize = q.size;
+        if (static_cast<int>(q.size()) > maxQueueSize) {
+            maxQueueSize = static_cast<int>(q.size());
         }
     }
 
-    clearQueue(q);
-    return result;
+    return nullptr;
 }
 
 // Overload sederhana untuk pencarian simpul BFS tanpa parameter metrik
@@ -184,7 +120,7 @@ inline TaxonNode* findNodeBFS(TaxonNode* root, const string& targetNama, const s
     return findNodeBFS(root, targetNama, visited, maxQueueSize, tingkatFilter, false);
 }
 
-// Fitur 4: Pencarian BFS dengan jejak penelusuran level-order
+// Fitur 5: Pencarian BFS dengan jejak penelusuran level-order
 inline void searchNodeWithTraceBFS(TaxonNode* root, const string& targetNama, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -213,7 +149,7 @@ inline void searchNodeWithTraceBFS(TaxonNode* root, const string& targetNama, co
     printTaxonomyPath(result);
 }
 
-// Fitur 5: Pencarian Spesies dan Jalur Klasifikasinya menggunakan BFS
+// Fitur 6: Pencarian Spesies dan Jalur Klasifikasinya menggunakan BFS
 inline void searchSpeciesPathBFS(TaxonNode* root, const string& namaSpesies) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -244,7 +180,7 @@ inline void searchSpeciesPathBFS(TaxonNode* root, const string& namaSpesies) {
     printTaxonomyPath(target);
 }
 
-// Fitur 6: Filter taksonomi (menampilkan seluruh spesies di bawah kategori) menggunakan BFS
+// Fitur 7: Filter taksonomi (menampilkan seluruh spesies di bawah kategori) menggunakan BFS
 inline void searchSpeciesBFS(TaxonNode* root, const string& kategori, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -264,14 +200,16 @@ inline void searchSpeciesBFS(TaxonNode* root, const string& kategori, const stri
     cout << "\n=== HASIL FILTER SPESIES (BFS) UNTUK [" << target->tingkat
          << ": " << target->nama << "] ===\n";
 
-    TaxonQueue q;
-    initQueue(q);
-    enqueue(q, target, 0);
+    queue<pair<TaxonNode*, int>> q;
+    q.push(make_pair(target, 0));
 
     int count = 0;
-    while (!isEmpty(q)) {
-        int lvl = 0;
-        TaxonNode* curr = dequeue(q, lvl);
+    while (!q.empty()) {
+        pair<TaxonNode*, int> frontItem = q.front();
+        q.pop();
+
+        TaxonNode* curr = frontItem.first;
+        int lvl = frontItem.second;
 
         if (toLowerStr(curr->tingkat) == "spesies") {
             count++;
@@ -281,7 +219,7 @@ inline void searchSpeciesBFS(TaxonNode* root, const string& kategori, const stri
 
         TaxonNode* child = curr->firstChild;
         while (child != nullptr) {
-            enqueue(q, child, lvl + 1);
+            q.push(make_pair(child, lvl + 1));
             child = child->nextSibling;
         }
     }
