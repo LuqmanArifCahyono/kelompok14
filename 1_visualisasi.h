@@ -3,8 +3,8 @@
 
 #include <iostream>
 #include "tree_adt.h"
-#include "dfs_view.h"
-#include "bfs_queue.h"
+#include "3_dfs_view.h"
+#include "4_bfs_queue.h"
 #include "traversal_helper.h"
 
 // Menu Fitur 1: Visualisasi Tree (pilih DFS berindentasi atau BFS per level)

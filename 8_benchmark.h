@@ -6,8 +6,8 @@
 #include <chrono>
 #include <iomanip>
 #include "tree_adt.h"
-#include "dfs_view.h"
-#include "bfs_queue.h"
+#include "3_dfs_view.h"
+#include "4_bfs_queue.h"
 
 // Menjalankan satu skenario benchmark DFS vs BFS pada akar pohon/sub-pohon tertentu
 inline void runBenchmarkCase(const string& label,

@@ -3,8 +3,8 @@
 
 #include <iostream>
 #include <string>
-#include "dfs_view.h"
-#include "bfs_queue.h"
+#include "3_dfs_view.h"
+#include "4_bfs_queue.h"
 
 // Helper memilih algoritma penelusuran (1 = DFS, 2 = BFS)
 inline int pilihAlgoritmaTraversal() {

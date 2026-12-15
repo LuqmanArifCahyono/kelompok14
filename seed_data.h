@@ -4,7 +4,7 @@
 #include <iostream>
 #include <string>
 #include "tree_adt.h"
-#include "insert_taxon.h"
+#include "2_insert_taxon.h"
 
 // Memuat data awal taksonomi (hardcode) ke dalam General Tree (LCRS)
 inline void initDataDefault(TaxonNode*& root, int& totalNode) {
