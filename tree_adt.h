@@ -154,4 +154,45 @@ inline void printTaxonomyPath(TaxonNode* node) {
     cout << "\n";
 }
 
+// 9. Daftar tingkatan taksonomi standar (7 level)
+inline const string TINGKAT_TAKSON[7] = {
+    "Kingdom", "Filum", "Kelas", "Ordo", "Famili", "Genus", "Spesies"
+};
+
+// 10. Mengembalikan indeks tingkat takson (0..6), atau -1 jika tidak valid
+inline int getTingkatIndex(const string& tingkat) {
+    string lower = toLowerStr(trimStr(tingkat));
+    for (int i = 0; i < 7; i++) {
+        if (toLowerStr(TINGKAT_TAKSON[i]) == lower) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// 11. Mencari anak langsung dari parent agar tidak membuat node duplikat
+inline TaxonNode* findDirectChild(TaxonNode* parent, const string& nama) {
+    if (parent == nullptr) return nullptr;
+    TaxonNode* child = parent->firstChild;
+    while (child != nullptr) {
+        if (toLowerStr(child->nama) == toLowerStr(nama)) {
+            return child;
+        }
+        child = child->nextSibling;
+    }
+    return nullptr;
+}
+
+// 12. Mencari saudara root (Kingdom) agar tidak duplikat
+inline TaxonNode* findRootSibling(TaxonNode* root, const string& nama) {
+    TaxonNode* curr = root;
+    while (curr != nullptr) {
+        if (toLowerStr(curr->nama) == toLowerStr(nama)) {
+            return curr;
+        }
+        curr = curr->nextSibling;
+    }
+    return nullptr;
+}
+
 #endif

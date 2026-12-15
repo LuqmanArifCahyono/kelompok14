@@ -128,6 +128,17 @@ inline void searchNodeWithTraceDFS(TaxonNode* root, const string& targetNama, co
     printTaxonomyPath(result);
 }
 
+// Menu CLI Fitur 4: Input target lalu jalankan pencarian DFS dengan trace
+inline void menuSearchDFS(TaxonNode* root) {
+    string target, tingkat;
+    cin.ignore(10000, '\n');
+    cout << "Masukkan nama takson yang dicari (DFS): ";
+    getline(cin, target);
+    cout << "Filter tingkat takson (opsional, Enter jika bebas): ";
+    getline(cin, tingkat);
+    searchNodeWithTraceDFS(root, trimStr(target), trimStr(tingkat));
+}
+
 // Fitur 6: Pencarian Spesies dan Jalur Klasifikasinya menggunakan DFS
 inline void searchSpeciesPathDFS(TaxonNode* root, const string& namaSpesies) {
     if (root == nullptr) {

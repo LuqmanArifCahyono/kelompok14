@@ -149,6 +149,17 @@ inline void searchNodeWithTraceBFS(TaxonNode* root, const string& targetNama, co
     printTaxonomyPath(result);
 }
 
+// Menu CLI Fitur 5: Input target lalu jalankan pencarian BFS dengan trace
+inline void menuSearchBFS(TaxonNode* root) {
+    string target, tingkat;
+    cin.ignore(10000, '\n');
+    cout << "Masukkan nama takson yang dicari (BFS): ";
+    getline(cin, target);
+    cout << "Filter tingkat takson (opsional, Enter jika bebas): ";
+    getline(cin, tingkat);
+    searchNodeWithTraceBFS(root, trimStr(target), trimStr(tingkat));
+}
+
 // Fitur 6: Pencarian Spesies dan Jalur Klasifikasinya menggunakan BFS
 inline void searchSpeciesPathBFS(TaxonNode* root, const string& namaSpesies) {
     if (root == nullptr) {

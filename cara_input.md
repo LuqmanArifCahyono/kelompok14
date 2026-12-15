@@ -1,24 +1,22 @@
 # Panduan & Contoh Input Testing Program
 
-Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./main.exe` dengan kondisi awal [taxonomy.csv](taxonomy.csv) saat ini (**15 baris data / 61 node aktif**, termasuk `Canis aureus`).
+Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./main.exe` dengan data awal yang sudah di-hardcode di [seed_data.h](seed_data.h) (**15 jalur data / 61 node aktif**, termasuk `Canis aureus`).
 
 > **Tips:** Saat memasukkan nama `Mammalia`, perhatikan penulisannya menggunakan **2 huruf `m`** (`Mammalia`), bukan `Mamalia`.
 
 ---
 
-## 1. Visualisasi Tree (Menu 1 & 2)
+## 1. Visualisasi Tree (Menu 1)
 
-- **Visualisasi DFS:** masukkan `1`
-  - *Hasil:* menampilkan seluruh hierarki pohon berindentasi dari `[Kingdom] Animalia` hingga `[Spesies]`.
-- **Visualisasi BFS:** masukkan `2`
-  - *Hasil:* menampilkan seluruh simpul per level (`[Level 0 - Kingdom]` s.d. `[Level 6 - Spesies]`).
+- **Visualisasi DFS (berindentasi):** pilih menu `1` -> pilih algoritma `1` (DFS).
+- **Visualisasi BFS (per level):** pilih menu `1` -> pilih algoritma `2` (BFS).
 
 ---
 
-## 2. Tambah Data Klasifikasi (Menu 3)
+## 2. Tambah Data Klasifikasi (Menu 2)
 
 ### Mode 1: Tambah 1 Node di Bawah Simpul Induk (`Insert Child`)
-1. Pilih menu: `3`
+1. Pilih menu: `2`
 2. Pilih mode: `1`
 3. Pilih algoritma: `1` (DFS)
 4. Nama simpul induk: `Canis`
@@ -30,7 +28,7 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 - *(Opsional uji validasi duplikat: ulangi langkah di atas dengan nama `Canis latrans` -> ditolak dengan pesan `[!] Data duplikat`.)*
 
 ### Mode 2: Tambah Jalur Taksonomi Lengkap (7 Tingkat)
-1. Pilih menu: `3`
+1. Pilih menu: `2`
 2. Pilih mode: `2`
 3. Masukkan Kingdom: `Animalia`
 4. Masukkan Filum: `Chordata`
@@ -44,17 +42,17 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 
 ---
 
-## 3. DFS Search & BFS Search dengan Trace (Menu 4 & 5)
+## 3. DFS Search & BFS Search dengan Trace (Menu 3 & 4)
 
-### DFS Search (Menu 4)
-1. Pilih menu: `4`
+### DFS Search (Menu 3)
+1. Pilih menu: `3`
 2. Nama takson yang dicari: `Panthera leo`
 3. Filter tingkat takson: *(tekan Enter)*
 
 - *Hasil:* menampilkan jejak kunjungan mendalam (`[DFS Kedalaman ...]`) hingga menemukan `[Spesies] Panthera leo` beserta statistik node dikunjungi, ukuran stack maks (`4`), dan jalur klasifikasi lengkap.
 
-### BFS Search (Menu 5)
-1. Pilih menu: `5`
+### BFS Search (Menu 4)
+1. Pilih menu: `4`
 2. Nama takson yang dicari: `Panthera leo`
 3. Filter tingkat takson: *(tekan Enter)*
 
@@ -62,17 +60,17 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 
 ---
 
-## 4. Pencarian Spesies & Jalur Klasifikasi (Menu 6)
+## 4. Pencarian Spesies & Jalur Klasifikasi (Menu 5)
 
 ### Kasus Normal
-1. Pilih menu: `6`
+1. Pilih menu: `5`
 2. Pilih algoritma: `2` (BFS)
 3. Nama spesies yang dicari: `Vombatus Ursinus`
 
 - *Hasil:* menampilkan jalur lengkap `Animalia -> Chordata -> Mammalia -> Diprotodontia -> Vombatidae -> Vombatus -> Vombatus Ursinus`.
 
 ### Kasus Nama Kembar (`Ordo` vs `Spesies`)
-1. Pilih menu: `6`
+1. Pilih menu: `5`
 2. Pilih algoritma: `1` (DFS)
 3. Nama spesies yang dicari: `Coelacanthiformes`
 
@@ -80,10 +78,10 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 
 ---
 
-## 5. Filter Taksonomi (Menu 7)
+## 5. Filter Taksonomi (Menu 6)
 
 ### Filter Ordo `Carnivora`
-1. Pilih menu: `7`
+1. Pilih menu: `6`
 2. Pilih algoritma: `2` (BFS)
 3. Nama kategori klasifikasi: `Carnivora`
 4. Filter tingkat taksonomi: *(tekan Enter)*
@@ -96,7 +94,7 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
   5. `Panthera leo`
 
 ### Filter Nama Kembar dengan Tingkat Spesifik
-1. Pilih menu: `7`
+1. Pilih menu: `6`
 2. Pilih algoritma: `1` (DFS)
 3. Nama kategori klasifikasi: `Coelacanthiformes`
 4. Filter tingkat taksonomi: `Ordo`
@@ -105,10 +103,10 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 
 ---
 
-## 6. Edit & Hapus Data / Cascade Delete (Menu 8)
+## 6. Edit & Hapus Data / Cascade Delete (Menu 7)
 
 ### Edit Nama Takson
-1. Pilih menu: `8`
+1. Pilih menu: `7`
 2. Pilih aksi: `1`
 3. Pilih algoritma: `2` (BFS)
 4. Nama takson yang ingin diubah: `Canis latrans`
@@ -118,7 +116,7 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 - *Hasil:* `[OK] Berhasil mengubah [Spesies] "Canis latrans" menjadi "Canis mesomelas"`.
 
 ### Hapus Subtree (Cascade Delete Post-Order)
-1. Pilih menu: `8`
+1. Pilih menu: `7`
 2. Pilih aksi: `2`
 3. Pilih algoritma: `1` (DFS)
 4. Nama takson yang ingin dihapus: `Felidae`
@@ -126,13 +124,13 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 6. Lanjutkan hapus?: `y`
 
 - *Hasil:* menghapus `3 simpul` (`Felidae`, `Panthera`, `Panthera leo`) -> `Sisa simpul aktif: 62`.
-- *(Verifikasi dengan Menu `1`: `Canidae` dan `Mustelidae` tetap utuh.)*
+- *(Verifikasi dengan Menu `1` -> `1`: `Canidae` dan `Mustelidae` tetap utuh.)*
 
 ---
 
-## 7. Benchmark Performa DFS vs BFS (Menu 9)
+## 7. Benchmark Performa DFS vs BFS (Menu 8)
 
-1. Pilih menu: `9`
+1. Pilih menu: `8`
 2. Nama takson/spesies target: `Vombatus Ursinus` *(perhatikan ejaan `Vombatus`, tanpa huruf `r`)*
 3. Nama kategori sub-tree: `Mammalia` *(atau tekan Enter untuk menguji pohon penuh saja)*
 
@@ -140,8 +138,7 @@ Dokumen ini berisi contoh input berurutan untuk menguji seluruh fitur pada `./ma
 
 ---
 
-## 8. Simpan ke CSV / Reset & Keluar (Menu 10 & 0)
+## 8. Reset Pohon & Keluar (Menu 9 & 0)
 
-- **Simpan ke CSV (opsional — akan menimpa `taxonomy.csv` dengan kondisi pohon saat ini):** pilih `10` -> `1`.
-- **Reset pohon di memori (opsional):** pilih `10` -> `2`.
+- **Reset seluruh pohon di memori (`deleteTree`):** pilih `9`.
 - **Keluar program:** pilih `0` -> membersihkan memori dengan `deleteTree`.
