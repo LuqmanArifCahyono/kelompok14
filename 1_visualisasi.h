@@ -8,6 +8,8 @@
 #include "traversal_helper.h"
 
 // Menu Fitur 1: Visualisasi Tree (pilih DFS berindentasi atau BFS per level)
+// [Mekanisme: Percabangan if/else (Non-LIFO/FIFO)]
+// Mengarahkan tampilan ke displayTreeDFS (LIFO/Stack) atau displayLevelBFS (FIFO/Queue) sesuai pilihan user.
 inline void menuVisualisasiTree(TaxonNode* root) {
     int metode = pilihAlgoritmaTraversal();
     if (metode == 1) {

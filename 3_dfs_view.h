@@ -7,6 +7,9 @@
 #include "tree_adt.h"
 
 // Menampilkan seluruh hierarki pohon secara mendalam (Depth-First) menggunakan std::stack
+// [Mekanisme: std::stack - LIFO (Last In, First Out)]
+// nextSibling di-push lebih dulu lalu firstChild di-push terakhir (depth + 1), sehingga anak
+// langsung selalu berada di puncak stack dan diproses lebih dulu (tampilan menjorok per cabang).
 inline void displayTreeDFS(TaxonNode* root) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -40,6 +43,9 @@ inline void displayTreeDFS(TaxonNode* root) {
 }
 
 // Pencarian simpul menggunakan DFS iteratif (std::stack) dengan metrik visited & maxStackSize
+// [Mekanisme: std::stack - LIFO (Last In, First Out)]
+// Menelusuri cabang sedalam mungkin ke arah firstChild terlebih dahulu sebelum mundur ke
+// nextSibling, lalu berhenti saat nama & filter tingkat cocok sambil mencatat metrik.
 inline TaxonNode* findNodeDFS(TaxonNode* root,
                               const string& nama,
                               int& visited,
@@ -93,6 +99,8 @@ inline TaxonNode* findNodeDFS(TaxonNode* root,
 }
 
 // Overload sederhana untuk pencarian simpul DFS tanpa parameter metrik
+// [Mekanisme: Wrapper std::stack - LIFO (Last In, First Out)]
+// Memanggil findNodeDFS utama dengan menonaktifkan trace output.
 inline TaxonNode* findNodeDFS(TaxonNode* root, const string& nama, const string& tingkatFilter = "") {
     int visited = 0;
     int maxStackSize = 0;
@@ -100,6 +108,8 @@ inline TaxonNode* findNodeDFS(TaxonNode* root, const string& nama, const string&
 }
 
 // Fitur 4: Pencarian DFS dengan jejak penelusuran mendalam
+// [Mekanisme: Memanggil findNodeDFS -> std::stack (LIFO)]
+// Menampilkan jejak kunjungan tiap kedalaman, jumlah node dikunjungi, ukuran stack maks, dan jalur lengkap.
 inline void searchNodeWithTraceDFS(TaxonNode* root, const string& targetNama, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -129,6 +139,8 @@ inline void searchNodeWithTraceDFS(TaxonNode* root, const string& targetNama, co
 }
 
 // Menu CLI Fitur 4: Input target lalu jalankan pencarian DFS dengan trace
+// [Mekanisme: Input CLI -> searchNodeWithTraceDFS (std::stack / LIFO)]
+// Membaca nama target dan filter tingkat opsional, lalu menjalankan pencarian DFS berjejak.
 inline void menuSearchDFS(TaxonNode* root) {
     string target, tingkat;
     cin.ignore(10000, '\n');
@@ -140,6 +152,8 @@ inline void menuSearchDFS(TaxonNode* root) {
 }
 
 // Fitur 6: Pencarian Spesies dan Jalur Klasifikasinya menggunakan DFS
+// [Mekanisme: std::stack - LIFO (findNodeDFS) + Bottom-Up Pointer (printTaxonomyPath)]
+// Mencari target khusus pada tingkat "Spesies" dengan DFS (LIFO), lalu menelusuri pointer parent ke atas.
 inline void searchSpeciesPathDFS(TaxonNode* root, const string& namaSpesies) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -171,6 +185,8 @@ inline void searchSpeciesPathDFS(TaxonNode* root, const string& namaSpesies) {
 }
 
 // Helper iteratif (std::stack) untuk mengumpulkan simpul tingkat "Spesies" pada sub-pohon
+// [Mekanisme: std::stack - LIFO (Last In, First Out)]
+// Menelusuri seluruh cabang keturunan secara mendalam untuk mencetak semua node bertingkat "Spesies".
 inline void collectSpeciesDFS(TaxonNode* startChild, int& count) {
     if (startChild == nullptr) return;
 
@@ -197,6 +213,8 @@ inline void collectSpeciesDFS(TaxonNode* startChild, int& count) {
 }
 
 // Fitur 7: Filter taksonomi (menampilkan seluruh spesies di bawah kategori) menggunakan DFS
+// [Mekanisme: std::stack - LIFO (Last In, First Out)]
+// Mencari simpul kategori dengan findNodeDFS (LIFO), lalu memanggil collectSpeciesDFS (LIFO) pada firstChild-nya.
 inline void searchSpeciesDFS(TaxonNode* root, const string& kategori, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";

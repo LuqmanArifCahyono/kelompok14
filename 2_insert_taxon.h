@@ -7,6 +7,9 @@
 #include "traversal_helper.h"
 
 // Menyisipkan 1 jalur taksonomi lengkap (7 tingkat) menggunakan createNode & insertChild
+// [Mekanisme: Top-Down Pointer Traversal / Loop Linear (Non-LIFO/FIFO)]
+// Menelusuri dari Kingdom (level 0) ke Spesies (level 6); node yang sudah ada dipakai ulang (merge),
+// sedangkan node baru hanya dibuat pada tingkat yang belum ada di pohon.
 inline void insertTaxonPath(TaxonNode*& root, const string data[7], int& totalNode) {
     TaxonNode* current = nullptr;
 
@@ -48,6 +51,9 @@ inline void insertTaxonPath(TaxonNode*& root, const string data[7], int& totalNo
 }
 
 // Fitur 2A: Menambah 1 node klasifikasi di bawah induk tertentu (Insert Child)
+// [Mekanisme: Cari induk pakai LIFO (DFS) / FIFO (BFS), lalu tempel anak via Pointer Linear]
+// Untuk 'ROOT' menelusuri nextSibling teratas hingga ujung; untuk induk lain mencari node lewat
+// searchNodeByChoice, memvalidasi tingkat anak & anti-duplikat, lalu menyambung via insertChild.
 inline void inputChildNode(TaxonNode*& root, int& totalNode) {
     cout << "\n--- Tambah 1 Node Klasifikasi (Insert Child) ---\n";
     int metode = pilihAlgoritmaTraversal();
@@ -151,6 +157,9 @@ inline void inputChildNode(TaxonNode*& root, int& totalNode) {
 }
 
 // Fitur 2B: Input jalur taksonomi lengkap (7 tingkat) dari pengguna via CLI
+// [Mekanisme: Loop Input Sekuensial 7 Tingkat -> insertTaxonPath (Non-LIFO/FIFO)]
+// Membaca 7 tingkatan dari Kingdom s.d. Spesies secara berurutan (wajib terisi), memproses
+// penambahan jalur lewat insertTaxonPath, lalu memverifikasi dan mencetak parent simpul akhir.
 inline void inputTaksonBaru(TaxonNode*& root, int& totalNode) {
     string data[7];
     cout << "\n--- Tambah Jalur Taksonomi Lengkap (7 Tingkat) ---\n";
@@ -179,6 +188,8 @@ inline void inputTaksonBaru(TaxonNode*& root, int& totalNode) {
 }
 
 // Menu sub-pilihan Tambah Data Klasifikasi (Fitur 2)
+// [Mekanisme: Sub-menu if/else (Non-LIFO/FIFO)]
+// Mengarahkan ke Mode 1 (inputChildNode / Insert Child) atau Mode 2 (inputTaksonBaru / 7 tingkat).
 inline void menuTambahData(TaxonNode*& root, int& totalNode) {
     int sub = 0;
     cout << "\n=== MENU TAMBAH DATA KLASIFIKASI ===\n";

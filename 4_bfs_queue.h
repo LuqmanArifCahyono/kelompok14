@@ -7,6 +7,9 @@
 #include "tree_adt.h"
 
 // Menampilkan seluruh isi pohon secara melebar per tingkat (Level-Order BFS) menggunakan std::queue
+// [Mekanisme: std::queue - FIFO (First In, First Out)]
+// Semua root masuk ke antrean di level 0; tiap 1 node keluar dari depan (front/pop), seluruh anaknya
+// masuk ke belakang antrean (lvl + 1) sehingga tiap level dicetak tuntas sebelum turun ke level berikutnya.
 inline void displayLevelBFS(TaxonNode* root) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -52,6 +55,9 @@ inline void displayLevelBFS(TaxonNode* root) {
 }
 
 // Pencarian simpul menggunakan BFS (std::queue) dengan metrik visited & maxQueueSize
+// [Mekanisme: std::queue - FIFO (First In, First Out)]
+// Memeriksa seluruh simpul pada level yang sama lebih dulu sebelum turun ke level berikutnya,
+// lalu berhenti dan mengembalikan node saat nama & filter tingkat cocok.
 inline TaxonNode* findNodeBFS(TaxonNode* root,
                               const string& targetNama,
                               int& visited,
@@ -114,6 +120,8 @@ inline TaxonNode* findNodeBFS(TaxonNode* root,
 }
 
 // Overload sederhana untuk pencarian simpul BFS tanpa parameter metrik
+// [Mekanisme: Wrapper std::queue - FIFO (First In, First Out)]
+// Memanggil findNodeBFS utama dengan menonaktifkan trace output.
 inline TaxonNode* findNodeBFS(TaxonNode* root, const string& targetNama, const string& tingkatFilter = "") {
     int visited = 0;
     int maxQueueSize = 0;
@@ -121,6 +129,8 @@ inline TaxonNode* findNodeBFS(TaxonNode* root, const string& targetNama, const s
 }
 
 // Fitur 5: Pencarian BFS dengan jejak penelusuran level-order
+// [Mekanisme: Memanggil findNodeBFS -> std::queue (FIFO)]
+// Menampilkan jejak kunjungan tiap level, total node dikunjungi, ukuran antrean maks, dan jalur lengkap.
 inline void searchNodeWithTraceBFS(TaxonNode* root, const string& targetNama, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -150,6 +160,8 @@ inline void searchNodeWithTraceBFS(TaxonNode* root, const string& targetNama, co
 }
 
 // Menu CLI Fitur 5: Input target lalu jalankan pencarian BFS dengan trace
+// [Mekanisme: Input CLI -> searchNodeWithTraceBFS (std::queue / FIFO)]
+// Membaca nama target dan filter tingkat opsional, lalu menjalankan pencarian BFS berjejak.
 inline void menuSearchBFS(TaxonNode* root) {
     string target, tingkat;
     cin.ignore(10000, '\n');
@@ -161,6 +173,8 @@ inline void menuSearchBFS(TaxonNode* root) {
 }
 
 // Fitur 6: Pencarian Spesies dan Jalur Klasifikasinya menggunakan BFS
+// [Mekanisme: std::queue - FIFO (findNodeBFS) + Bottom-Up Pointer (printTaxonomyPath)]
+// Mencari target khusus pada tingkat "Spesies" dengan BFS (FIFO), lalu melacak induknya ke atas.
 inline void searchSpeciesPathBFS(TaxonNode* root, const string& namaSpesies) {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
@@ -192,6 +206,9 @@ inline void searchSpeciesPathBFS(TaxonNode* root, const string& namaSpesies) {
 }
 
 // Fitur 7: Filter taksonomi (menampilkan seluruh spesies di bawah kategori) menggunakan BFS
+// [Mekanisme: std::queue - FIFO (First In, First Out)]
+// Mencari node kategori dengan findNodeBFS (FIFO), lalu menyapu seluruh subtree di bawahnya
+// memakai antrean FIFO untuk mencetak semua simpul bertingkat "Spesies".
 inline void searchSpeciesBFS(TaxonNode* root, const string& kategori, const string& tingkatFilter = "") {
     if (root == nullptr) {
         cout << "[!] Pohon taksonomi masih kosong.\n";
