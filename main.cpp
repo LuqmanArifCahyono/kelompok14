@@ -49,9 +49,6 @@ int main() {
     case 8:
       benchmarkDFSvsBFS(root, totalNode);
       break;
-    case 9:
-      resetPohon(root, totalNode);
-      break;
     case 0:
       bersihkanSaatKeluar(root, totalNode);
       break;

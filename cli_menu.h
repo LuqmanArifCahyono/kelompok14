@@ -19,7 +19,6 @@ inline void tampilkanMenuUtama(int totalNode) {
     cout << "6. Filter Taksonomi (Daftar Spesies di Bawah Kategori)\n";
     cout << "7. Edit & Hapus Data Klasifikasi (Cascade Delete)\n";
     cout << "8. Benchmark Performa DFS vs BFS\n";
-    cout << "9. Hapus / Reset Seluruh Pohon (deleteTree)\n";
     cout << "0. Keluar Program\n";
     cout << "Pilih menu [0-9]: ";
 }

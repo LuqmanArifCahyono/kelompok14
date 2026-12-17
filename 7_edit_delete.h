@@ -109,7 +109,7 @@ inline void deleteTaxonNodeMenu(TaxonNode*& root, int& totalNode) {
         return;
     }
 
-    int terhapus = deleteSubtree(root, target);
+    int terhapus = deleteSubtree(root, target); //post-order cascade delete
     totalNode -= terhapus;
     cout << "[OK] Berhasil menghapus " << terhapus << " simpul secara Post-Order Cascade Delete. "
          << "Sisa simpul aktif: " << totalNode << "\n";
